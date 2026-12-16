@@ -3,10 +3,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 export default clerkMiddleware();
 
 export const config = {
-  matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Always run for API routes
-    "/(api|trpc)(.*)",
-  ],
+  // Run on everything except Next.js build assets. Missing files such as /foo.png
+  // must be included: they render the 404 page, whose header calls Clerk's auth().
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };
