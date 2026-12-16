@@ -1,10 +1,9 @@
 /**
  * Live Clerk keys on a vercel.app address need Clerk's API served from our own site.
- * Clerk's default path (/__clerk) is intercepted on this Vercel project before it
- * reaches the middleware, so the secret key never gets added. Hence a custom path.
- * The same URL must be set in Clerk: Dashboard > Domains > Clerk Proxy URL.
+ * Clerk fixes this path for vercel.app domains (Dashboard > Domains > Clerk Proxy URL
+ * is read-only), so it must stay /__clerk.
  */
-export const clerkProxyPath = "/clerk-proxy";
+export const clerkProxyPath = "/__clerk";
 
 /** Test keys (local development) talk to Clerk directly. */
 export const clerkProxyEnabled =
