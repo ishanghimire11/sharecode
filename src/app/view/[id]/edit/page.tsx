@@ -8,11 +8,12 @@ import { getSnippet } from "@/lib/snippets";
 
 export const metadata = { title: "Edit snippet" };
 
-export default async function EditSnippetPage({ params }: { params: { id: string } }) {
+export default async function EditSnippetPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const { userId } = await auth();
-  if (!userId) redirect(`/view/${params.id}`);
+  if (!userId) redirect(`/view/${id}`);
 
-  const snippet = await getSnippet(params.id);
+  const snippet = await getSnippet(id);
   if (!snippet || snippet.userId !== userId) notFound();
 
   return (

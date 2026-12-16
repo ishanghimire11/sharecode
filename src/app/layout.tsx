@@ -22,7 +22,10 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${siteName} · save and share code snippets`, template: `%s · ${siteName}` },
+  title: {
+    default: `${siteName} · save and share code snippets`,
+    template: `%s · ${siteName}`,
+  },
   description: siteDescription,
   openGraph: { siteName, type: "website", description: siteDescription },
   twitter: { card: "summary_large_image" },
@@ -37,10 +40,32 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      signInUrl="/sign-in"
+      signUpUrl="/sign-in"
+      appearance={{
+        variables: {
+          colorBackground: "hsl(var(--background))",
+          colorForeground: "hsl(var(--foreground))",
+          colorMuted: "hsl(var(--muted))",
+          colorMutedForeground: "hsl(var(--muted-foreground))",
+          colorPrimary: "hsl(var(--primary))",
+          colorPrimaryForeground: "hsl(var(--primary-foreground))",
+          colorInput: "hsl(var(--background))",
+          colorInputForeground: "hsl(var(--foreground))",
+          colorNeutral: "hsl(var(--foreground))",
+          colorDanger: "hsl(var(--danger))",
+        },
+      }}
+    >
       <html lang="en" suppressHydrationWarning>
         <body className={`${geistSans.variable} ${geistMono.variable}`}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
             <div className="flex min-h-dvh flex-col">
               <Header />
               <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">

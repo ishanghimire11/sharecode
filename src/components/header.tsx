@@ -1,4 +1,4 @@
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { Show, UserButton } from "@clerk/nextjs";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -10,13 +10,16 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/75 backdrop-blur-lg">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-foreground/30">
+        <Link
+          href="/"
+          className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
+        >
           <Logo />
         </Link>
 
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
-          <SignedIn>
+          <Show when="signed-in">
             <Button asChild size="sm" className="ml-1">
               <Link href="/new">
                 <Plus />
@@ -27,17 +30,15 @@ export function Header() {
             <div className="ml-2 flex size-8 items-center justify-center">
               <UserButton />
             </div>
-          </SignedIn>
-          <SignedOut>
-            <SignInButton>
-              <Button size="sm" variant="ghost">
-                Sign in
-              </Button>
-            </SignInButton>
-            <SignInButton>
-              <Button size="sm">Get started</Button>
-            </SignInButton>
-          </SignedOut>
+          </Show>
+          <Show when="signed-out">
+            <Button asChild size="sm" variant="ghost">
+              <Link href="/sign-in">Sign in</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/sign-in">Get started</Link>
+            </Button>
+          </Show>
         </div>
       </div>
     </header>

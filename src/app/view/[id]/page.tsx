@@ -1,4 +1,3 @@
-import { SignInButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -6,18 +5,23 @@ import { notFound } from "next/navigation";
 
 import { CodeBlock } from "@/components/code-block";
 import { LanguageTag } from "@/components/language-tag";
-import { CopyCodeButton, CopyLinkButton, DeleteButton } from "@/components/snippet-actions";
+import {
+  CopyCodeButton,
+  CopyLinkButton,
+  DeleteButton,
+} from "@/components/snippet-actions";
 import { Button } from "@/components/ui/button";
 import { languageId } from "@/lib/languages";
 import { getSnippet } from "@/lib/snippets";
 import { formatDate } from "@/lib/utils";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  const snippet = await getSnippet(params.id);
+  const snippet = await getSnippet((await params).id);
   if (!snippet) return { title: "Snippet not found" };
-  const description = snippet.description || `A ${snippet.language} snippet on sharecode.`;
+  const description =
+    snippet.description || `A ${snippet.language} snippet on sharecode.`;
   return {
     title: snippet.name,
     description,
@@ -26,7 +30,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function SnippetPage({ params }: Props) {
-  const snippet = await getSnippet(params.id);
+  const snippet = await getSnippet((await params).id);
   if (!snippet) notFound();
 
   const { userId } = await auth();
@@ -85,7 +89,9 @@ export default async function SnippetPage({ params }: Props) {
         <div className="flex items-center justify-between gap-3 border-b bg-muted/50 px-4 py-2">
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <LanguageTag language={snippet.language} />
-            <span>{lines} {lines === 1 ? "line" : "lines"}</span>
+            <span>
+              {lines} {lines === 1 ? "line" : "lines"}
+            </span>
           </div>
           <CopyCodeButton code={code} />
         </div>
@@ -104,12 +110,12 @@ export default async function SnippetPage({ params }: Props) {
               Free. Sign in with GitHub or Google and start saving.
             </p>
           </div>
-          <SignInButton>
-            <Button>
+          <Button asChild>
+            <Link href="/sign-in">
               Get started
               <ArrowRight />
-            </Button>
-          </SignInButton>
+            </Link>
+          </Button>
         </div>
       )}
     </article>

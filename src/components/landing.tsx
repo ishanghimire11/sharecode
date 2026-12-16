@@ -1,13 +1,5 @@
-import { SignInButton } from "@clerk/nextjs";
-import {
-  ArrowRight,
-  Check,
-  Github,
-  Link2,
-  Lock,
-  Palette,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Check, Github, Link2, Lock, Palette, Zap } from "lucide-react";
+import Link from "next/link";
 
 import { CodeBlock } from "@/components/code-block";
 import { LanguageTag } from "@/components/language-tag";
@@ -42,8 +34,14 @@ const features = [
 ];
 
 const steps = [
-  { title: "Paste your code", body: "Pick a language and watch it highlight as you type." },
-  { title: "Give it a name", body: "Add a short description so future-you knows what it does." },
+  {
+    title: "Paste your code",
+    body: "Pick a language and watch it highlight as you type.",
+  },
+  {
+    title: "Give it a name",
+    body: "Add a short description so future-you knows what it does.",
+  },
   { title: "Share the link", body: "Copy the link and drop it in a PR, chat or doc." },
 ];
 
@@ -69,16 +67,16 @@ export function Landing() {
           <br className="hidden sm:block" /> one link away.
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-balance text-muted-foreground sm:text-lg">
-          Save the bits of code you keep reaching for, and share any of them
-          with a link that just works.
+          Save the bits of code you keep reaching for, and share any of them with a link
+          that just works.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <SignInButton>
-            <Button className="h-10 px-5">
+          <Button asChild className="h-10 px-5">
+            <Link href="/sign-in">
               Start saving snippets
               <ArrowRight />
-            </Button>
-          </SignInButton>
+            </Link>
+          </Button>
           <Button asChild variant="outline" className="h-10 px-5">
             <a href={githubUrl}>
               <Github />
@@ -161,12 +159,12 @@ export function Landing() {
             <LanguageTag key={l.id} language={l.label} />
           ))}
         </div>
-        <SignInButton>
-          <Button className="mt-8 h-10 px-5">
+        <Button asChild className="mt-8 h-10 px-5">
+          <Link href="/sign-in">
             Create your first snippet
             <ArrowRight />
-          </Button>
-        </SignInButton>
+          </Link>
+        </Button>
       </section>
     </div>
   );
