@@ -49,7 +49,8 @@ export function CodeEditor({
   };
 
   const shared =
-    "py-4 font-mono text-[13px] leading-6 whitespace-pre [font-variant-ligatures:none]";
+    // 16px on phones: iOS zooms the page in on any smaller input.
+    "py-4 font-mono text-base leading-6 sm:text-[13px] sm:leading-6 whitespace-pre [font-variant-ligatures:none]";
 
   return (
     <div className={cn("flex h-[55vh] min-h-72 overflow-hidden rounded-lg border bg-code", className)}>
@@ -61,7 +62,7 @@ export function CodeEditor({
         {Array.from({ length: lineCount }, (_, i) => i + 1).join("\n")}
       </pre>
 
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <pre
           ref={highlightRef}
           aria-hidden

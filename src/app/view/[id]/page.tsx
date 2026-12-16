@@ -51,7 +51,7 @@ export default async function SnippetPage({ params }: Props) {
       )}
 
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-2xl">
+        <div className="min-w-0 max-w-2xl [overflow-wrap:anywhere]">
           <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">
             {snippet.name}
           </h1>
@@ -69,7 +69,7 @@ export default async function SnippetPage({ params }: Props) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isOwner && (
             <>
               <DeleteButton id={snippet.id} />

@@ -32,7 +32,7 @@ export function Header() {
             </div>
           </Show>
           <Show when="signed-out">
-            <Button asChild size="sm" variant="ghost">
+            <Button asChild size="sm" variant="ghost" className="max-[359px]:hidden">
               <Link href="/sign-in">Sign in</Link>
             </Button>
             <Button asChild size="sm">

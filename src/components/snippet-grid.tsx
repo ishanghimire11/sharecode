@@ -24,7 +24,7 @@ function CardCopyLink({ id }: { id: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className="relative z-10 size-7 text-muted-foreground hover:text-foreground"
+      className="relative z-10 size-7 shrink-0 text-muted-foreground hover:text-foreground"
       aria-label="Copy share link"
       title="Copy share link"
       onClick={async () => {
@@ -74,7 +74,7 @@ export function SnippetGrid({ snippets }: { snippets: SnippetCard[] }) {
           onKeyDown={(e) => e.key === "Escape" && setQuery("")}
           placeholder="Search snippets"
           aria-label="Search snippets"
-          className="h-9 w-full rounded-md border bg-background pl-9 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-foreground/20"
+          className="h-9 w-full rounded-md border bg-background pl-9 pr-9 text-base outline-none sm:text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-foreground/20"
         />
         <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
           /
@@ -86,7 +86,7 @@ export function SnippetGrid({ snippets }: { snippets: SnippetCard[] }) {
           Nothing matches “{query}”.
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((s) => (
             <li
               key={s.id}
@@ -111,9 +111,9 @@ export function SnippetGrid({ snippets }: { snippets: SnippetCard[] }) {
                 <code dangerouslySetInnerHTML={{ __html: s.previewHtml }} />
               </pre>
 
-              <div className="mt-auto flex items-center justify-between pt-3 text-xs text-muted-foreground">
+              <div className="mt-auto flex items-center justify-between gap-3 pt-3 text-xs text-muted-foreground">
                 <LanguageTag language={s.language} />
-                <span>
+                <span className="shrink-0">
                   {s.lines} {s.lines === 1 ? "line" : "lines"} · {s.date}
                 </span>
               </div>
