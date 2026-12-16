@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { clerkProxyEnabled, clerkProxyPath } from "@/lib/clerk-proxy";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const geistSans = localFont({
@@ -41,6 +42,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider
+      proxyUrl={clerkProxyEnabled ? clerkProxyPath : undefined}
       signInUrl="/sign-in"
       signUpUrl="/sign-in"
       appearance={{

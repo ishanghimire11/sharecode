@@ -1,6 +1,10 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export default clerkMiddleware();
+import { clerkProxyEnabled, clerkProxyPath } from "@/lib/clerk-proxy";
+
+export default clerkMiddleware({
+  frontendApiProxy: { enabled: clerkProxyEnabled, path: clerkProxyPath },
+});
 
 export const config = {
   // Run on everything except Next.js build assets. Missing files such as /foo.png
