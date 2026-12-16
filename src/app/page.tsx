@@ -1,71 +1,73 @@
-import { GitHubLogoIcon } from "@radix-ui/react-icons";
-import { currentUser } from "@clerk/nextjs/server";
-import { Button } from "@/components/ui/button";
-import { SignInButton } from "@clerk/nextjs";
-import prisma from "@/lib/db";
+import { auth } from "@clerk/nextjs/server";
+import { Plus } from "lucide-react";
 import Link from "next/link";
-import React from "react";
 
-import Dashboard from "./dashboard/page";
+import { Landing } from "@/components/landing";
+import { SnippetGrid, type SnippetCard } from "@/components/snippet-grid";
+import { Button } from "@/components/ui/button";
+import prisma from "@/lib/db";
+import { highlight } from "@/lib/highlight";
+import { languageId } from "@/lib/languages";
+import { ensureUser } from "@/lib/user";
+import { formatDate } from "@/lib/utils";
 
-const Home = async () => {
-  const user = await currentUser();
+export default async function Home() {
+  const { userId } = await auth();
+  return userId ? <Dashboard userId={userId} /> : <Landing />;
+}
 
-  if (!user) {
-    return (
-      <div className="flex justify-center items-center h-[90dvh] relative overflow-hidden">
-        <div className="absolute -inset-x-10 -inset-y-full">
-          <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[linear-gradient(to_right,#f0f0f0_1px,transparent_1px),linear-gradient(to_bottom,#f0f0f0_1px,transparent_1px)] bg-[size:6rem_4rem] dark:bg-[#121212] dark:bg-[linear-gradient(to_right,#161616_1px,transparent_1px),linear-gradient(to_bottom,#161616_1px,transparent_1px)]"></div>
-        </div>
-
-        <div className="relative z-10 flex h-full flex-col items-center justify-center px-4">
-          <div className="max-w-3xl text-center">
-            <h1 className="mb-8 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-              Easy to save and share
-            </h1>
-            <p className="mx-auto mb-8 max-w-2xl text-lg">
-              Effortlessly save, organize, and share your code snippets with a
-              simple and easy process. Enhance collaboration and productivity by
-              keeping your code accessible and shareable anytime, anywhere.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <SignInButton>
-                <Button>Login</Button>
-              </SignInButton>
-
-              <Link href={"https://github.com/ishanghimire11/sharecode"}>
-                <Button variant={"outline"}>
-                  <GitHubLogoIcon />
-                  Star me
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const loggedinUser = await prisma.user.findUnique({
-    where: { clerkUserId: user.id },
+async function Dashboard({ userId }: { userId: string }) {
+  await ensureUser(userId);
+  const rows = await prisma.snipData.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
   });
 
-  if (!loggedinUser) {
-    await prisma.user.create({
-      data: {
-        clerkUserId: user.id,
-        name: `${user.firstName} ${user.lastName}`,
-        imageUrl: `${user.imageUrl}`,
-        email: user.emailAddresses[0].emailAddress,
-      },
-    });
-  }
+  const snippets: SnippetCard[] = rows.map((s) => {
+    const code = s.code.replace(/\s+$/, "");
+    return {
+      id: s.id,
+      name: s.name,
+      description: s.description,
+      language: s.language,
+      date: formatDate(s.createdAt),
+      lines: code.split("\n").length,
+      previewHtml: highlight(code.split("\n").slice(0, 5).join("\n"), languageId(s.language)),
+    };
+  });
 
   return (
     <div>
-      <Dashboard />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Your snippets</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {snippets.length === 0
+              ? "Nothing saved yet."
+              : `${snippets.length} saved. Click a card to open it, or copy its link straight from here.`}
+          </p>
+        </div>
+      </div>
+
+      {snippets.length === 0 ? (
+        <div className="flex flex-col items-center rounded-2xl border border-dashed px-6 py-20 text-center">
+          <div className="mb-4 flex size-11 items-center justify-center rounded-xl border bg-muted/60 font-mono text-sm">
+            {"</>"}
+          </div>
+          <p className="font-medium">Save your first snippet</p>
+          <p className="mb-6 mt-1 max-w-xs text-sm text-muted-foreground">
+            Paste some code, give it a name, and you’ll get a link you can share anywhere.
+          </p>
+          <Button asChild>
+            <Link href="/new">
+              <Plus />
+              New snippet
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <SnippetGrid snippets={snippets} />
+      )}
     </div>
   );
-};
-
-export default Home;
+}

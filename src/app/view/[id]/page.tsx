@@ -1,102 +1,117 @@
-"use client";
+import { SignInButton } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
+import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
-import axios from "axios";
-import React, { useEffect, useState, useRef } from "react";
-
-import Prism from "prismjs";
-import "prismjs/themes/prism-okaidia.css";
-import "prismjs/plugins/line-numbers/prism-line-numbers.css";
-
-import supportedLanguages from "@/lib/supportedLanguages";
-import highlight from "@/components/codeHighlight";
+import { CodeBlock } from "@/components/code-block";
+import { LanguageTag } from "@/components/language-tag";
+import { CopyCodeButton, CopyLinkButton, DeleteButton } from "@/components/snippet-actions";
 import { Button } from "@/components/ui/button";
-import { CheckIcon, CopyIcon } from "@radix-ui/react-icons";
+import { languageId } from "@/lib/languages";
+import { getSnippet } from "@/lib/snippets";
+import { formatDate } from "@/lib/utils";
 
-const ViewSnip = ({ params }: { params: { id: string } }) => {
-  const [currentLanguage, setCurrentLanguage] = useState({
-    name: "",
-    description: "",
-    value: "javascript",
-    code: "",
-  });
-  const codeBlockRef = useRef<HTMLElement>(null);
-  const [copied, setCopied] = useState(false);
+type Props = { params: { id: string } };
 
-  const getSnippet = async () => {
-    const res = await axios.get(`/api/view/${params.id}`);
-    const snippetData = res.data;
-
-    const language = supportedLanguages.find(
-      (lang) => lang.label.toLowerCase() === snippetData.language.toLowerCase()
-    );
-
-    setCurrentLanguage({
-      name: res.data.name,
-      description: res.data.description,
-      value: language ? language.value : "javascript",
-      code: snippetData.code,
-    });
+export async function generateMetadata({ params }: Props) {
+  const snippet = await getSnippet(params.id);
+  if (!snippet) return { title: "Snippet not found" };
+  const description = snippet.description || `A ${snippet.language} snippet on sharecode.`;
+  return {
+    title: snippet.name,
+    description,
+    openGraph: { title: snippet.name, description },
   };
+}
 
-  useEffect(() => {
-    getSnippet();
-  }, []);
+export default async function SnippetPage({ params }: Props) {
+  const snippet = await getSnippet(params.id);
+  if (!snippet) notFound();
 
-  useEffect(() => {
-    if (codeBlockRef.current) {
-      codeBlockRef.current.innerHTML = highlight(
-        currentLanguage.code,
-        currentLanguage.value
-      );
-      Prism.highlightElement(codeBlockRef.current);
-    }
-  }, [currentLanguage]);
-
-  const handleCopyClick = () => {
-    const code = codeBlockRef.current?.innerText;
-    navigator.clipboard.writeText(code || "");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    return;
-  };
+  const { userId } = await auth();
+  const isOwner = userId === snippet.userId;
+  const code = snippet.code.replace(/\s+$/, "");
+  const lines = code.split("\n").length;
 
   return (
-    <div className="mt-8 max-w-7xl">
-      <div>
-        <h1 className="text-3xl pb-1 font-semibold">{currentLanguage.name}</h1>
-        <p className="opacity-70">{currentLanguage.description}</p>
-      </div>
+    <article className="mx-auto max-w-4xl">
+      {isOwner && (
+        <Link
+          href="/"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          Your snippets
+        </Link>
+      )}
 
-      <div className="flex justify-end mb-2">
-        <Button onClick={handleCopyClick} disabled={copied}>
-          {copied ? (
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 max-w-2xl">
+          <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">
+            {snippet.name}
+          </h1>
+          {snippet.description && (
+            <p className="mt-2 text-muted-foreground">{snippet.description}</p>
+          )}
+          <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+            {snippet.user.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={snippet.user.imageUrl} alt="" className="size-5 rounded-full" />
+            )}
+            <span>
+              {snippet.user.name ?? "Someone"} · {formatDate(snippet.createdAt)}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {isOwner && (
             <>
-              <CheckIcon className="w-7 h-8" />
-              Copied
-            </>
-          ) : (
-            <>
-              <CopyIcon className="w-5 h-5" />
-              Copy
+              <DeleteButton id={snippet.id} />
+              <Button asChild variant="outline">
+                <Link href={`/view/${snippet.id}/edit`}>
+                  <Pencil />
+                  Edit
+                </Link>
+              </Button>
             </>
           )}
-        </Button>
+          <CopyLinkButton id={snippet.id} />
+        </div>
+      </header>
+
+      <div className="overflow-hidden rounded-xl border">
+        <div className="flex items-center justify-between gap-3 border-b bg-muted/50 px-4 py-2">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <LanguageTag language={snippet.language} />
+            <span>{lines} {lines === 1 ? "line" : "lines"}</span>
+          </div>
+          <CopyCodeButton code={code} />
+        </div>
+        <CodeBlock
+          code={code}
+          languageId={languageId(snippet.language)}
+          className="max-h-[75vh] rounded-none border-0"
+        />
       </div>
 
-      <div className={`w-full line-numbers`}>
-        <pre
-          className={`min-h-[60dvh] overflow-scroll focus-visible:outline-0 !m-0 language-${currentLanguage.value}`}
-        >
-          <code
-            ref={codeBlockRef}
-            className={`language-${currentLanguage.value}`}
-          >
-            {currentLanguage.code}
-          </code>
-        </pre>
-      </div>
-    </div>
+      {!userId && (
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-xl border bg-muted/40 p-5 sm:flex-row">
+          <div>
+            <p className="font-medium">Keep your own snippets like this</p>
+            <p className="text-sm text-muted-foreground">
+              Free. Sign in with GitHub or Google and start saving.
+            </p>
+          </div>
+          <SignInButton>
+            <Button>
+              Get started
+              <ArrowRight />
+            </Button>
+          </SignInButton>
+        </div>
+      )}
+    </article>
   );
-};
-
-export default ViewSnip;
+}

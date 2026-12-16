@@ -1,10 +1,13 @@
 import "./globals.css";
 
-import { ThemeProvider } from "@/components/theme-provider";
 import { ClerkProvider } from "@clerk/nextjs";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
+
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -18,32 +21,33 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "sharecode",
-  description: "Save and share your code",
+  metadataBase: new URL(siteUrl),
+  title: { default: `${siteName} · save and share code snippets`, template: `%s · ${siteName}` },
+  description: siteDescription,
+  openGraph: { siteName, type: "website", description: siteDescription },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e10" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider>
       <html lang="en" suppressHydrationWarning>
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <main className="mx-auto p-4">
-              <Navbar />
-
-              {children}
-            </main>
+        <body className={`${geistSans.variable} ${geistMono.variable}`}>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            <div className="flex min-h-dvh flex-col">
+              <Header />
+              <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
+                {children}
+              </main>
+              <Footer />
+            </div>
           </ThemeProvider>
         </body>
       </html>

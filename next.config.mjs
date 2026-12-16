@@ -1,9 +1,4 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: false,
-  env: {
-    SERVER_URL: process.env.SERVER_URL,
-  },
-};
+const nextConfig = {};
 
 export default nextConfig;
